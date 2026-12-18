@@ -717,7 +717,11 @@ class SliderComponent extends HTMLElement {
     this.sliderItemsToShow = Array.from(this.sliderItems).filter(
       (element) => element.clientWidth > 0
     );
-    if (this.sliderItemsToShow.length < 2) return;
+    if (this.sliderItemsToShow.length < 2) {
+      this.prevButton.setAttribute("disabled", "disabled");
+      this.nextButton.setAttribute("disabled", "disabled");
+      return;
+    }
     this.sliderItemOffset =
       this.sliderItemsToShow[1].offsetLeft -
       this.sliderItemsToShow[0].offsetLeft;
@@ -762,8 +766,7 @@ class SliderComponent extends HTMLElement {
     if (this.enableSliderLooping) return;
 
     if (
-      this.isSlideVisible(this.sliderItemsToShow[0]) &&
-      this.slider.scrollLeft === 0
+      this.slider.scrollLeft <= 2
     ) {
       this.prevButton.setAttribute("disabled", "disabled");
     } else {
@@ -772,7 +775,8 @@ class SliderComponent extends HTMLElement {
 
     if (
       this.isSlideVisible(
-        this.sliderItemsToShow[this.sliderItemsToShow.length - 1]
+        this.sliderItemsToShow[this.sliderItemsToShow.length - 1],
+        -2
       )
     ) {
       this.nextButton.setAttribute("disabled", "disabled");

@@ -2,168 +2,112 @@
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 {{ 'section-related-products.css' | asset_url | stylesheet_tag }}
+{{ 'product-carousel-unified.css' | asset_url | stylesheet_tag }}
 
 {% if section.settings.image_shape == 'blob' %}
   {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
 {% endif %}
 
-{%- assign complementary_products = product.metafields['shopify--discovery--product_recommendation']['complementary_products'].value -%}
-{%- if complementary_products == blank -%}
-  {%- assign complementary_products = product.metafields.shopify.recommendations.complementary_products.value -%}
-{%- endif -%}
-{%- if complementary_products == blank -%}
-  {%- assign complementary_products = product.metafields.custom.complementary_products.value -%}
-{%- endif -%}
+{%- liquid
+  assign complementary_products = product.metafields['shopify--discovery--product_recommendation']['complementary_products'].value
+  if complementary_products == blank
+    assign complementary_products = product.metafields.shopify.recommendations.complementary_products.value
+  endif
+  if complementary_products == blank
+    assign complementary_products = product.metafields.custom.complementary_products.value
+  endif
 
-{%- if complementary_products != blank and complementary_products.size > 1 -%}
+  assign products_limit = section.settings.products_to_show | default: 10
+  assign columns_desktop = section.settings.columns_desktop | default: 5
+  assign columns_mobile_int = section.settings.columns_mobile | default: '2' | plus: 0
+  assign columns_tablet = 3
+  if columns_desktop < 3
+    assign columns_tablet = columns_desktop
+  endif
+  assign mobile_gap = section.settings.mobile_grid_gap | default: 10
+
+  assign valid_count = 0
+-%}
+
+{%- capture complementary_slides_html -%}
+  {%- if complementary_products != blank -%}
+    {%- for item in complementary_products -%}
+      {%- if item != blank and item.id != product.id and valid_count < products_limit -%}
+        {%- assign valid_count = valid_count | plus: 1 -%}
+        <li
+          id="Slide-{{ section.id }}-{{ valid_count }}"
+          class="grid__item slider__slide"
+        >
+          {% render 'card-product',
+            card_product: item,
+            media_aspect_ratio: section.settings.image_ratio,
+            image_shape: section.settings.image_shape,
+            show_secondary_image: section.settings.show_secondary_image,
+            show_vendor: section.settings.show_vendor,
+            show_rating: section.settings.show_rating,
+            section_id: section.id,
+            show-custom-badge: true
+          %}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- liquid
+  assign show_desktop_slider = false
+  if section.settings.enable_desktop_slider and valid_count > columns_desktop
+    assign show_desktop_slider = true
+  endif
+-%}
+
+{%- if valid_count > 1 -%}
   {%- style -%}
-    .section-{{ section.id }}-padding {
+    #shopify-section-{{ section.id }} .section-{{ section.id }}-padding {
       padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
       padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
     }
+
     @media screen and (min-width: 750px) {
-      .section-{{ section.id }}-padding {
+      #shopify-section-{{ section.id }} .section-{{ section.id }}-padding {
         padding-top: {{ section.settings.padding_top }}px;
         padding-bottom: {{ section.settings.padding_bottom }}px;
-      }
-    }
-
-    /* Ẩn bộ nút slider mặc định trên màn hình lớn */
-    .complementary-products .slider-buttons {
-      display: none !important;
-    }
-
-    /* Định dạng nút Next và Prev hiển thị dạng mũi tên thanh mảnh bên phải/trái trên mobile và tablet */
-    @media screen and (max-width: 989px) {
-      .complementary-products slider-component {
-        position: relative;
-        display: block;
-        overflow: visible !important;
-      }
-
-      /* Đặt vùng chứa phím bấm làm container thường, định vị tuyệt đối các phím con trực tiếp */
-      .complementary-products .slider-buttons {
-        display: block !important;
-        position: static !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border: none !important;
-      }
-
-      /* Ẩn bộ đếm số trang */
-      .complementary-products .slider-counter {
-        display: none !important;
-      }
-
-      /* Định dạng chung cho cả phím Next và Prev */
-      .complementary-products .slider-button--prev,
-      .complementary-products .slider-button--next {
-        position: absolute !important;
-        top: 40% !important; /* Căn giữa theo chiều dọc của ảnh sản phẩm */
-        transform: translateY(-50%) !important;
-        z-index: 15 !important;
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        width: 54px !important;
-        height: 70px !important;
-        color: #000 !important;
-        opacity: 0.8;
-        transition: opacity 0.2s ease, visibility 0.2s ease;
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        padding: 0 !important;
-      }
-
-      /* Đặt vị trí riêng biệt cho từng nút */
-      .complementary-products .slider-button--prev {
-        left: 0.5rem !important;
-      }
-
-      .complementary-products .slider-button--next {
-        right: 0.5rem !important;
-      }
-
-      .complementary-products .slider-button--prev:hover,
-      .complementary-products .slider-button--next:hover {
-        opacity: 1;
-      }
-
-      /* Mũi tên to rõ nét hơn */
-      .complementary-products .slider-button--prev svg,
-      .complementary-products .slider-button--next svg {
-        width: 38px !important;
-        height: 38px !important;
-      }
-
-      /* Reset xoay mũi tên do Dawn mặc định xoay -90deg/90deg */
-      .complementary-products .slider-button--prev .icon-prev-chevron,
-      .complementary-products .slider-button--next .icon-next-chevron {
-        transform: none !important;
-      }
-      .complementary-products .slider-button--prev:not([disabled]):hover .icon-prev-chevron,
-      .complementary-products .slider-button--next:not([disabled]):hover .icon-next-chevron {
-        transform: scale(1.1) !important;
-      }
-
-      /* Ẩn nút đi khi ở đầu trang (Prev) hoặc cuối trang (Next) */
-      .complementary-products .slider-button--prev[disabled],
-      .complementary-products .slider-button--next[disabled] {
-        opacity: 0 !important;
-        visibility: hidden !important;
-        pointer-events: none;
-      }
-
-      /* Không thêm padding/scroll-padding vào slider để hiển thị khít đúng 2 sản phẩm (không bị lòi sản phẩm trước đó khi snap) */
-      .complementary-products .slider {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        scroll-padding-left: 0 !important;
-        scroll-padding-right: 0 !important;
       }
     }
   {%- endstyle -%}
 
   <div class="color-{{ section.settings.color_scheme }} gradient no-js-hidden">
-    <div class="related-products complementary-products section-{{ section.id }}-padding isolate custom-padding">
-      <h2 class="related-products__heading {{ section.settings.heading_size }} page-width">
+    <div
+      class="complementary-products unified-carousel unified-carousel--mobile-slider{% if show_desktop_slider %} unified-carousel--desktop-slider{% endif %} section-{{ section.id }}-padding isolate custom-padding"
+      style="
+        --carousel-cols-desktop: {{ columns_desktop }};
+        --carousel-cols-tablet: {{ columns_tablet }};
+        --carousel-cols-mobile: {{ columns_mobile_int }};
+        --carousel-gap-mobile: {{ mobile_gap }}px;
+        --carousel-gap-tablet: {{ mobile_gap }}px;
+      "
+    >
+      <h2 class="unified-carousel__heading {{ section.settings.heading_size }} page-width">
         {{ section.settings.heading | upcase }}
       </h2>
-      <slider-component class="slider-mobile-gutter">
+      <slider-component class="slider-mobile-gutter unified-carousel__slider{% if show_desktop_slider %} slider-component-desktop{% endif %}">
         <ul
           id="Slider-{{ section.id }}"
-          class="grid product-grid contains-card contains-card--product{% if settings.card_style == 'standard' %} contains-card--standard{% endif %} grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down slider slider--tablet"
+          class="grid product-grid contains-card contains-card--product{% if settings.card_style == 'standard' %} contains-card--standard{% endif %} grid--{{ columns_desktop }}-col-desktop grid--{{ columns_mobile_int }}-col-tablet-down slider slider--tablet{% if show_desktop_slider %} slider--desktop{% endif %} unified-carousel__track"
           role="list"
-          style="margin: 0 1.5rem;"
+          aria-label="{{ section.settings.heading | escape }}"
         >
-          {%- for item in complementary_products limit: section.settings.products_to_show -%}
-            <li
-              id="Slide-{{ section.id }}-{{ forloop.index }}"
-              class="grid__item slider__slide"
-            >
-              {% render 'card-product',
-                card_product: item,
-                media_aspect_ratio: section.settings.image_ratio,
-                image_shape: section.settings.image_shape,
-                show_secondary_image: section.settings.show_secondary_image,
-                show_vendor: section.settings.show_vendor,
-                show_rating: section.settings.show_rating,
-                show-custom-badge: true
-              %}
-            </li>
-          {%- endfor -%}
+          {{ complementary_slides_html }}
         </ul>
 
-        <div class="slider-buttons no-js-hidden">
+        <div class="slider-buttons unified-carousel__buttons no-js-hidden">
           <button
             type="button"
-            class="slider-button slider-button--prev"
+            class="slider-button slider-button--prev unified-carousel__btn unified-carousel__btn--prev"
             name="previous"
             aria-label="{{ 'general.slider.previous_slide' | t }}"
             aria-controls="Slider-{{ section.id }}"
-            data-step="2"
+            data-step="1"
             disabled
           >
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon icon-prev-chevron">
@@ -173,21 +117,15 @@
           <div class="slider-counter caption">
             <span class="slider-counter--current">1</span>
             <span aria-hidden="true"> / </span>
-            <span class="slider-counter--total">
-              {%- if complementary_products.size > section.settings.products_to_show -%}
-                {{- section.settings.products_to_show -}}
-              {%- else -%}
-                {{- complementary_products.size -}}
-              {%- endif -%}
-            </span>
+            <span class="slider-counter--total">{{ valid_count }}</span>
           </div>
           <button
             type="button"
-            class="slider-button slider-button--next"
+            class="slider-button slider-button--next unified-carousel__btn unified-carousel__btn--next"
             name="next"
             aria-label="{{ 'general.slider.next_slide' | t }}"
             aria-controls="Slider-{{ section.id }}"
-            data-step="2"
+            data-step="1"
           >
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon icon-next-chevron">
               <polyline points="9 18 15 12 9 6"></polyline>
@@ -254,6 +192,12 @@
       "label": "Number of columns on desktop"
     },
     {
+      "type": "checkbox",
+      "id": "enable_desktop_slider",
+      "label": "Enable carousel on desktop",
+      "default": true
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "Color scheme",
@@ -280,7 +224,7 @@
           "label": "Square"
         }
       ],
-      "default": "adapt",
+      "default": "portrait",
       "label": "Image ratio"
     },
     {
@@ -364,6 +308,16 @@
           "label": "3 columns"
         }
       ]
+    },
+    {
+      "type": "range",
+      "id": "mobile_grid_gap",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile grid gap",
+      "default": 10
     },
     {
       "type": "header",

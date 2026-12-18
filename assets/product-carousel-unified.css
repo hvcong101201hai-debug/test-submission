@@ -1,0 +1,428 @@
+/* ==========================================================================
+   Unified Product Carousel & Responsive Breakpoints
+   Single source of truth for all product listing / slider sections:
+   - Complementary Products ("Style with")
+   - Related Products ("You May Also Like")
+   - Featured Vendor (Brand Cover + products)
+   - Featured Collection
+   - Recently Viewed
+
+   Unified Breakpoints (aligned with Shopify Dawn, zero dead zones):
+   - Mobile : <= 749px  (--carousel-cols-mobile, default 2)
+   - Tablet : 750px - 989px (--carousel-cols-tablet, default 3)
+   - Desktop: >= 990px (--carousel-cols-desktop, default 5)
+   ========================================================================== */
+
+:root {
+  --carousel-gutter-x: 1.5rem;
+  --carousel-gap-mobile-default: 10px;
+  --carousel-gap-tablet-default: 10px;
+  --carousel-gap-desktop-default: var(--grid-desktop-horizontal-spacing, 4px);
+}
+
+/* ── Section & Heading ── */
+.unified-carousel {
+  display: block;
+  overflow-x: clip;
+}
+
+.unified-carousel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.6rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 3rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+@media screen and (min-width: 750px) {
+  .unified-carousel__header {
+    padding-left: 5rem;
+    padding-right: 5rem;
+  }
+}
+
+.unified-carousel__header .unified-carousel__heading {
+  margin: 0;
+}
+
+.unified-carousel__action {
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgb(var(--color-foreground));
+  padding: 0;
+  transition: opacity 0.2s ease;
+}
+
+.unified-carousel__action:hover {
+  opacity: 0.65;
+}
+
+.unified-carousel__heading {
+  margin: 0 0 3rem;
+}
+
+.unified-carousel__heading a {
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+
+/* ── Slider Container ── */
+.unified-carousel__slider {
+  position: relative;
+  display: block;
+  padding-left: var(--carousel-gutter-x) !important;
+  padding-right: var(--carousel-gutter-x) !important;
+  max-width: none !important;
+}
+
+/* ── Shared Track Reset ── */
+.unified-carousel__track {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+/* ── Navigation Buttons (Prev / Next) ── */
+.unified-carousel .slider-counter {
+  display: none !important;
+}
+
+.unified-carousel__buttons {
+  display: none;
+  position: static !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+.unified-carousel__btn {
+  position: absolute !important;
+  top: 38% !important;
+  transform: translateY(-50%) !important;
+  z-index: 15 !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  color: #111 !important;
+  opacity: 0.9;
+  transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 !important;
+}
+
+.unified-carousel__btn--prev {
+  left: 2.2rem !important;
+}
+
+.unified-carousel__btn--next {
+  right: 2.2rem !important;
+}
+
+.unified-carousel__btn:not([disabled]):hover {
+  opacity: 1;
+  background: #fff !important;
+  transform: translateY(-50%) scale(1.06) !important;
+}
+
+.unified-carousel__btn svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.unified-carousel__btn .icon-prev-chevron,
+.unified-carousel__btn .icon-next-chevron {
+  transform: none !important;
+}
+
+.unified-carousel__btn[disabled] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   BREAKPOINT 1: DESKTOP (>= 990px)
+   ========================================================================== */
+@media screen and (min-width: 990px) {
+  .unified-carousel {
+    --carousel-cols: var(--carousel-cols-desktop, 5);
+    --carousel-gap: var(--carousel-gap-desktop, var(--carousel-gap-desktop-default));
+  }
+
+  .unified-carousel__track {
+    column-gap: var(--carousel-gap) !important;
+  }
+
+  .unified-carousel--desktop-slider .unified-carousel__buttons {
+    display: block !important;
+  }
+
+  .unified-carousel--desktop-slider .unified-carousel__track {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-padding-left: 0 !important;
+    scrollbar-width: none;
+  }
+
+  .unified-carousel--desktop-slider .unified-carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .unified-carousel--desktop-slider .unified-carousel__track::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  .unified-carousel--desktop-slider .unified-carousel__track > .grid__item {
+    flex: 0 0 calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols)) !important;
+    width: calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols)) !important;
+    max-width: calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols)) !important;
+    margin-left: 0 !important;
+    scroll-margin-left: 0 !important;
+    scroll-snap-align: start !important;
+    padding-left: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 2: TABLET (750px - 989px)
+   ========================================================================== */
+@media screen and (min-width: 750px) and (max-width: 989px) {
+  .unified-carousel {
+    --carousel-cols: var(--carousel-cols-tablet, 3);
+    --carousel-gap: var(--carousel-gap-tablet, var(--carousel-gap-tablet-default));
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__buttons {
+    display: block !important;
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__track {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-padding-left: 0 !important;
+    margin-bottom: 1.5rem !important;
+    column-gap: var(--carousel-gap) !important;
+    scrollbar-width: none;
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__track::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__track > .grid__item {
+    flex: 0 0 calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols)) !important;
+    width: calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols)) !important;
+    max-width: calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols)) !important;
+    margin-left: 0 !important;
+    scroll-margin-left: 0 !important;
+    scroll-snap-align: start !important;
+    padding-left: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 3: MOBILE (<= 749px)
+   ========================================================================== */
+@media screen and (max-width: 749px) {
+  .unified-carousel {
+    --carousel-cols: var(--carousel-cols-mobile, 2);
+    --carousel-gap: var(--carousel-gap-mobile, var(--carousel-gap-mobile-default));
+  }
+
+  .unified-carousel__btn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .unified-carousel__btn--prev {
+    left: 2rem !important;
+  }
+
+  .unified-carousel__btn--next {
+    right: 2rem !important;
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__buttons {
+    display: block !important;
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__track {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-padding-left: 0 !important;
+    margin-bottom: 1.5rem !important;
+    column-gap: var(--carousel-gap) !important;
+    scrollbar-width: none;
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__track::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  .unified-carousel--mobile-slider .unified-carousel__track > .grid__item {
+    flex: 0 0 calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols)) !important;
+    width: calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols)) !important;
+    max-width: calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols)) !important;
+    margin-left: 0 !important;
+    scroll-margin-left: 0 !important;
+    scroll-snap-align: start !important;
+    padding-left: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Shared Brand / Collection Cover Card Styles
+   ========================================================================== */
+.unified-carousel .collection-cover-card-slide {
+  display: flex;
+  align-self: stretch;
+}
+
+.unified-carousel .collection-cover-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--product-card-corner-radius, 0);
+  text-decoration: none;
+  color: var(--cover-text-color, #222222);
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+.unified-carousel .collection-cover-card__image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 0.8rem 0.6rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.unified-carousel .collection-cover-card__image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.unified-carousel .collection-cover-card:hover .collection-cover-card__image-wrapper img {
+  transform: scale(1.04);
+}
+
+.unified-carousel .collection-cover-card__content {
+  position: relative;
+  padding: 1rem 0.4rem 0.4rem;
+  color: var(--cover-text-color, #222222);
+  background: transparent;
+}
+
+.unified-carousel .collection-cover-card__quote {
+  display: inline;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 1.45em;
+  line-height: 0;
+  margin-right: 0.2rem;
+  vertical-align: -0.1em;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.unified-carousel .collection-cover-card__description {
+  font-size: 1.15rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: inherit;
+  opacity: 0.88;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  font-weight: 400;
+}
+
+.unified-carousel .collection-cover-card__title {
+  display: block;
+  font-size: 1.3rem;
+  line-height: 1.35;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: inherit;
+  margin: 0;
+}
+
+@media screen and (max-width: 749px) {
+  .unified-carousel .collection-cover-card__image-wrapper {
+    padding: 0.5rem 0.4rem;
+  }
+
+  .unified-carousel .collection-cover-card__content {
+    padding: 0.8rem 0.2rem 0.2rem;
+  }
+
+  .unified-carousel .collection-cover-card__description {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    -webkit-line-clamp: 5;
+  }
+
+  .unified-carousel .collection-cover-card__title {
+    font-size: 1.15rem;
+  }
+}

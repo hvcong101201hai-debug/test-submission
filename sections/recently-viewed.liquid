@@ -1,68 +1,96 @@
-{% comment %} Recently Viewed Products - Optimized {% endcomment %}
+{% comment %} Recently Viewed Products - Unified Carousel & Card Style {% endcomment %}
 
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 {{ 'template-collection.css' | asset_url | stylesheet_tag }}
+{{ 'product-carousel-unified.css' | asset_url | stylesheet_tag }}
 {{ 'recently_viewed.css' | asset_url | stylesheet_tag }}
 
 <script>
   window.currentProduct = {
-    handle: '{{ product.handle }}',
-    title: '{{ product.title | escape }}',
-    vendor: '{{ product.vendor }}',
-    image: '{{ product.featured_image | image_url: width: 800 }}',
-    image2: '{{ product.images[1] | image_url: width: 800 }}',
-    url: '{{ product.url }}',
-    price: '{{ product.price | money }}',
+    handle: {{ product.handle | json }},
+    title: {{ product.title | json }},
+    vendor: {{ product.vendor | json }},
+    image: '{%- if product.featured_image -%}{{ product.featured_image | image_url: width: 800 }}{%- endif -%}',
+    image2: '{%- if product.images[1] -%}{{ product.images[1] | image_url: width: 800 }}{%- endif -%}',
+    url: {{ product.url | json }},
+    price: {{ product.price | money | json }}
   };
 </script>
 
-{% if section.settings.image_shape == 'blob' %}
-  {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
-{% endif %}
+{%- style -%}
+  #shopify-section-{{ section.id }} .section-{{ section.id }}-padding {
+    padding-top: 27px;
+    padding-bottom: 27px;
+  }
 
-{% if section.settings.enable_quick_add %}
-  {{ 'quick-add.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'quick-add.js' | asset_url }}" defer></script>
-  <script src="{{ 'product-form.js' | asset_url }}" defer></script>
-{% endif %}
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .section-{{ section.id }}-padding {
+      padding-top: 36px;
+      padding-bottom: 36px;
+    }
+  }
+{%- endstyle -%}
 
-{%- liquid
-  assign products_to_display = section.settings.collection.all_products_count
-  if section.settings.collection.all_products_count > section.settings.products_to_show
-    assign products_to_display = section.settings.products_to_show
-    assign more_in_collection = true
-  endif
+<div id="recently-viewed-section" class="color-{{ section.settings.color_scheme | default: 'background-1' }} isolate gradient">
+  <div
+    class="unified-carousel unified-carousel--desktop-slider unified-carousel--mobile-slider section-{{ section.id }}-padding"
+    style="
+      --carousel-cols-desktop: 5;
+      --carousel-cols-tablet: 3;
+      --carousel-cols-mobile: 2;
+      --carousel-gap-mobile: 10px;
+      --carousel-gap-tablet: 10px;
+    "
+  >
+    <h2 class="unified-carousel__heading h2 page-width">
+      {{ section.settings.title | upcase }}
+    </h2>
 
-  assign columns_mobile_int = section.settings.columns_mobile | plus: 0
-  assign show_mobile_slider = false
-  if section.settings.swipe_on_mobile and products_to_display > columns_mobile_int
-    assign show_mobile_slider = true
-  endif
-
-  assign show_desktop_slider = false
-  if section.settings.enable_desktop_slider and products_to_display > section.settings.columns_desktop
-    assign show_desktop_slider = true
-  endif
--%}
-
-<div id="recently-viewed-section" class="color-{{ section.settings.color_scheme }} isolate gradient">
-  <div class="collection section-{{ section.id }}-padding">
-    <div class="collection__title title-wrapper title-wrapper--no-top-margin">
-      <h2 class="title inline-richtext {{ section.settings.heading_size }} page-width">
-        {{ section.settings.title | upcase }}
-      </h2>
-    </div>
-
-    <slider-component
-      class="slider-mobile-gutter"
-      style="display: block; margin: 0 15px"
-    >
+    <slider-component class="slider-mobile-gutter unified-carousel__slider" data-recently-viewed-slider>
       <ul
-        id="recently-viewed-list"
-        class="grid product-grid contains-card contains-card--product grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down slider slider--desktop slider--tablet grid--peek"
+        id="Slider-{{ section.id }}"
+        data-recently-viewed-list
+        data-section-id="{{ section.id }}"
+        class="grid product-grid contains-card contains-card--product{% if settings.card_style == 'standard' %} contains-card--standard{% endif %} grid--5-col-desktop grid--2-col-tablet-down slider slider--desktop slider--tablet unified-carousel__track"
+        role="list"
+        aria-label="{{ section.settings.title | escape }}"
       ></ul>
+
+      <div class="slider-buttons unified-carousel__buttons no-js-hidden">
+        <button
+          type="button"
+          class="slider-button slider-button--prev unified-carousel__btn unified-carousel__btn--prev"
+          name="previous"
+          aria-label="{{ 'general.slider.previous_slide' | t }}"
+          aria-controls="Slider-{{ section.id }}"
+          data-step="1"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon icon-prev-chevron">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="slider-counter caption">
+          <span class="slider-counter--current">1</span>
+          <span aria-hidden="true"> / </span>
+          <span class="slider-counter--total">1</span>
+        </div>
+        <button
+          type="button"
+          class="slider-button slider-button--next unified-carousel__btn unified-carousel__btn--next"
+          name="next"
+          aria-label="{{ 'general.slider.next_slide' | t }}"
+          aria-controls="Slider-{{ section.id }}"
+          data-step="1"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon icon-next-chevron">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
     </slider-component>
   </div>
 </div>
